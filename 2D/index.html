@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Bubble Jumper — Create temporary floating bubble platforms to leap across sky islands in this 2D HTML5 Canvas platformer." />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Bubble Jumper — 2D Platformer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="game-frame" id="game-frame">
+      <!-- Top HUD Bar (Visible during active gameplay / pause) -->
+      <header class="hud" id="hud" aria-label="Game Heads-Up Display">
+        <div class="hud-left">
+          <div class="hud-pill level-pill">
+            <span class="hud-label">LEVEL</span>
+            <span class="hud-value" id="hud-level">1 · Bubble Basics</span>
+          </div>
+          <div class="hud-pill hearts-pill" title="Remaining Lives">
+            <span class="hud-label">LIVES</span>
+            <div class="hearts-row" id="hud-hearts" aria-label="Lives"></div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-pill bubbles-pill" title="Remaining Bubbles">
+            <span class="hud-label">BUBBLES</span>
+            <div class="bubbles-row" id="hud-bubbles-icons"></div>
+            <span class="hud-value bubble-count-text" id="hud-bubbles-text">10</span>
+          </div>
+          <div class="hud-pill timer-pill" id="hud-timer-pill" title="Time Remaining">
+            <span class="hud-label">TIME</span>
+            <span class="hud-value" id="hud-timer">01:30</span>
+          </div>
+          <div class="hud-pill score-pill" title="Current Score">
+            <span class="hud-label">SCORE</span>
+            <span class="hud-value" id="hud-score">0</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button type="button" class="hud-btn" id="btn-mute" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+          <button type="button" class="hud-btn" id="btn-restart-hud" title="Restart Level (R)">↻ Restart</button>
+          <button type="button" class="hud-btn primary" id="btn-pause-hud" title="Pause Game (ESC)">❚❚ Pause</button>
+        </div>
+      </header>
+
+      <!-- Main Stage: Canvas + State Overlays -->
+      <div class="stage-container">
+        <canvas id="game-canvas" width="1024" height="576"></canvas>
+
+        <!-- 1. MAIN MENU OVERLAY -->
+        <section class="overlay active" id="screen-menu" aria-label="Main Menu">
+          <div class="modal-card menu-card">
+            <div class="badge-tag">PLATFORMER G0047 CORE · MEDIUM</div>
+            <h1 class="game-title">
+              <span class="bubble-word">BUBBLE</span>
+              <span class="jumper-word">JUMPER</span>
+            </h1>
+            <p class="subtitle">
+              Create floating soap-bubble platforms in mid-air to leap across sky islands, flip switches, and reach the exit portal!
+            </p>
+
+            <div class="menu-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-play">▶ Play Game</button>
+              <button type="button" class="btn btn-secondary btn-lg" id="btn-level-select">🗺 Level Select</button>
+            </div>
+
+            <div class="controls-panel">
+              <h3>Controls</h3>
+              <div class="controls-grid">
+                <div class="control-item"><kbd>A</kbd> / <kbd>←</kbd><span>Move Left</span></div>
+                <div class="control-item"><kbd>D</kbd> / <kbd>→</kbd><span>Move Right</span></div>
+                <div class="control-item"><kbd>SPACE</kbd><span>Jump</span></div>
+                <div class="control-item highlight-key"><kbd>E</kbd><span>Create Bubble</span></div>
+                <div class="control-item"><kbd>ESC</kbd><span>Pause</span></div>
+                <div class="control-item"><kbd>R</kbd><span>Restart Level</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. LEVEL SELECTION OVERLAY -->
+        <section class="overlay" id="screen-levels" aria-label="Level Selection">
+          <div class="modal-card levels-card">
+            <h2>Select Level</h2>
+            <p class="subtitle">Master the basics first, then conquer the switch-and-resource challenge.</p>
+
+            <div class="level-cards-grid">
+              <div class="level-card" data-level="0">
+                <div class="level-card-header">
+                  <span class="level-num">LEVEL 1</span>
+                  <span class="level-badge easy" id="badge-level-1">Starter</span>
+                </div>
+                <h3>Bubble Basics</h3>
+                <p>Guided starter stage. Learn to blow floating bubbles, cross gaps, and ride moving platforms to the exit door.</p>
+                <div class="level-meta">
+                  <span>🫧 10 Bubbles</span>
+                  <span>⏱ 90s</span>
+                </div>
+                <button type="button" class="btn btn-primary" id="btn-start-lvl-1">Play Level 1</button>
+              </div>
+
+              <div class="level-card" data-level="1">
+                <div class="level-card-header">
+                  <span class="level-num">LEVEL 2</span>
+                  <span class="level-badge hard" id="badge-level-2">Challenge</span>
+                </div>
+                <h3>The Challenge</h3>
+                <p>Combine strategic bubble placement with environmental switches, moving spike drones, and a strict 6-bubble cap.</p>
+                <div class="level-meta">
+                  <span>🫧 6 Bubbles</span>
+                  <span>⏱ 95s</span>
+                </div>
+                <button type="button" class="btn btn-primary" id="btn-start-lvl-2">Play Level 2</button>
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button type="button" class="btn btn-ghost" id="btn-levels-back">← Back to Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. PAUSE MENU OVERLAY -->
+        <section class="overlay" id="screen-pause" aria-label="Pause Menu">
+          <div class="modal-card compact-card">
+            <div class="badge-tag">PAUSED</div>
+            <h2>Game Paused</h2>
+            <p class="subtitle" id="pause-level-label">Level 1 · Bubble Basics</p>
+            <div class="stack-actions">
+              <button type="button" class="btn btn-primary" id="btn-resume">▶ Resume (ESC)</button>
+              <button type="button" class="btn btn-secondary" id="btn-pause-restart">↻ Restart Level (R)</button>
+              <button type="button" class="btn btn-secondary" id="btn-pause-levels">🗺 Level Select</button>
+              <button type="button" class="btn btn-ghost" id="btn-pause-menu">🏠 Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. LEVEL COMPLETED OVERLAY -->
+        <section class="overlay" id="screen-complete" aria-label="Level Completed">
+          <div class="modal-card compact-card celebrate-card">
+            <div class="badge-tag success">LEVEL COMPLETE!</div>
+            <h2 id="complete-title">Bubble Basics Cleared!</h2>
+            <div class="stats-box" id="complete-stats"></div>
+            <div class="stack-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-next-level">Proceed to Level 2 →</button>
+              <button type="button" class="btn btn-secondary" id="btn-complete-replay">↻ Replay Level</button>
+              <button type="button" class="btn btn-ghost" id="btn-complete-menu">🏠 Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. GAME OVER OVERLAY -->
+        <section class="overlay" id="screen-gameover" aria-label="Game Over">
+          <div class="modal-card compact-card danger-card">
+            <div class="badge-tag danger">GAME OVER</div>
+            <h2 id="gameover-title">Try Again!</h2>
+            <p class="subtitle" id="gameover-reason">You ran out of lives.</p>
+            <div class="stats-box" id="gameover-stats"></div>
+            <div class="stack-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-gameover-retry">↻ Retry Level (R)</button>
+              <button type="button" class="btn btn-secondary" id="btn-gameover-levels">🗺 Level Select</button>
+              <button type="button" class="btn btn-ghost" id="btn-gameover-menu">🏠 Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. FINAL VICTORY OVERLAY -->
+        <section class="overlay" id="screen-victory" aria-label="Victory Screen">
+          <div class="modal-card compact-card victory-card">
+            <div class="badge-tag gold">🏆 GRAND VICTORY!</div>
+            <h2>You Mastered Bubble Jumper!</h2>
+            <p class="subtitle">All sky islands conquered and the challenge completed!</p>
+            <div class="stats-box" id="victory-stats"></div>
+            <div class="stack-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-victory-replay">▶ Play Again from Level 1</button>
+              <button type="button" class="btn btn-secondary" id="btn-victory-levels">🗺 Level Select</button>
+              <button type="button" class="btn btn-ghost" id="btn-victory-menu">🏠 Main Menu</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Mobile / Touch On-Screen Controls -->
+      <div class="touch-controls hidden" id="touch-controls" aria-label="Touch Controls">
+        <div class="touch-group">
+          <button type="button" class="touch-btn touch-dir" id="touch-left" aria-label="Move Left">◀</button>
+          <button type="button" class="touch-btn touch-dir" id="touch-right" aria-label="Move Right">▶</button>
+        </div>
+        <div class="touch-group">
+          <button type="button" class="touch-btn touch-bubble" id="touch-bubble" aria-label="Create Bubble">🫧 Bubble</button>
+          <button type="button" class="touch-btn touch-jump" id="touch-jump" aria-label="Jump">▲ Jump</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
