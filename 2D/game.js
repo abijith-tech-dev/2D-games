@@ -34,6 +34,7 @@
   // DOM References
   const canvas = document.getElementById("game-canvas");
   const ctx = canvas.getContext("2d");
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function resizeCanvasForDisplay() {
     const pixelRatio = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
@@ -151,6 +152,7 @@
   // Game runtime state
   const game = {
     state: STATES.MENU,
+    reducedMotion: motionPreference.matches,
     levelIndex: 0,
     totalScore: 0,
     levelScore: 0,
@@ -173,6 +175,16 @@
     elapsed: 0,
     player: null
   };
+
+  const updateMotionPreference = (event) => {
+    game.reducedMotion = event.matches;
+    if (game.reducedMotion) game.particles.length = 0;
+  };
+  if (motionPreference.addEventListener) {
+    motionPreference.addEventListener("change", updateMotionPreference);
+  } else {
+    motionPreference.addListener(updateMotionPreference);
+  }
 
   function createPlayer(spawn) {
     return {
@@ -392,6 +404,7 @@
 
   // ==================== PARTICLES & FLOATING TEXT ====================
   function spawnParticles(x, y, color, count = 12, speed = 130, radius = 4) {
+    if (game.reducedMotion) return;
     for (let i = 0; i < count; i++) {
       const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
       const spd = speed * (0.45 + Math.random() * 0.75);
@@ -905,17 +918,19 @@
   function updateAmbient(dt) {
     game.elapsed += dt;
 
-    for (const c of clouds) {
-      c.x += c.speed * dt;
-      if (c.x > CANVAS_W + 120) c.x = -120;
-    }
+    if (!game.reducedMotion) {
+      for (const c of clouds) {
+        c.x += c.speed * dt;
+        if (c.x > CANVAS_W + 120) c.x = -120;
+      }
 
-    for (const b of bgBubbles) {
-      b.y -= b.speed * dt;
-      b.x += Math.sin(game.elapsed * 1.4 + b.wobble) * 12 * dt;
-      if (b.y < -20) {
-        b.y = CANVAS_H + 20;
-        b.x = Math.random() * CANVAS_W;
+      for (const b of bgBubbles) {
+        b.y -= b.speed * dt;
+        b.x += Math.sin(game.elapsed * 1.4 + b.wobble) * 12 * dt;
+        if (b.y < -20) {
+          b.y = CANVAS_H + 20;
+          b.x = Math.random() * CANVAS_W;
+        }
       }
     }
 
