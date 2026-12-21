@@ -1654,6 +1654,8 @@
   // Mobile / Touch Controls (supports multi-touch pointer events)
   const leftPointers = new Set();
   const rightPointers = new Set();
+  const jumpPointers = new Set();
+  const bubblePointers = new Set();
 
   function syncTouchMove() {
     keys.left = leftPointers.size > 0;
@@ -1665,6 +1667,8 @@
   function clearTouchStates() {
     leftPointers.clear();
     rightPointers.clear();
+    jumpPointers.clear();
+    bubblePointers.clear();
     touchLeftBtn.classList.remove("active");
     touchRightBtn.classList.remove("active");
     touchJumpBtn.classList.remove("active");
@@ -1696,27 +1700,32 @@
   bindHoldButton(touchLeftBtn, leftPointers);
   bindHoldButton(touchRightBtn, rightPointers);
 
-  touchJumpBtn.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    if (game.state !== STATES.PLAYING) return;
-    touchJumpBtn.classList.add("active");
+  function bindActionButton(btn, pointerSet, action) {
+    btn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (game.state !== STATES.PLAYING) return;
+      try {
+        btn.setPointerCapture(e.pointerId);
+      } catch (_) {}
+      pointerSet.add(e.pointerId);
+      btn.classList.add("active");
+      action();
+    });
+
+    const release = (e) => {
+      if (!pointerSet.delete(e.pointerId)) return;
+      btn.classList.toggle("active", pointerSet.size > 0);
+    };
+
+    btn.addEventListener("pointerup", release);
+    btn.addEventListener("pointercancel", release);
+    btn.addEventListener("lostpointercapture", release);
+  }
+
+  bindActionButton(touchJumpBtn, jumpPointers, () => {
     jumpBufferTimer = JUMP_BUFFER_TIME;
   });
-  const clearJumpActive = () => touchJumpBtn.classList.remove("active");
-  touchJumpBtn.addEventListener("pointerup", clearJumpActive);
-  touchJumpBtn.addEventListener("pointercancel", clearJumpActive);
-  touchJumpBtn.addEventListener("pointerleave", clearJumpActive);
-
-  touchBubbleBtn.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    if (game.state !== STATES.PLAYING) return;
-    touchBubbleBtn.classList.add("active");
-    tryCreateBubble();
-  });
-  const clearBubbleActive = () => touchBubbleBtn.classList.remove("active");
-  touchBubbleBtn.addEventListener("pointerup", clearBubbleActive);
-  touchBubbleBtn.addEventListener("pointercancel", clearBubbleActive);
-  touchBubbleBtn.addEventListener("pointerleave", clearBubbleActive);
+  bindActionButton(touchBubbleBtn, bubblePointers, tryCreateBubble);
 
   // Buttons
   document.getElementById("btn-play").addEventListener("click", () => startLevel(0, true));
