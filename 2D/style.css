@@ -756,6 +756,68 @@ kbd {
 }
 
 @media (max-width: 460px) {
+  .hud {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+    padding: 5px 6px;
+  }
+
+  .hud-left,
+  .hud-center {
+    grid-column: 1;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .hud-left {
+    grid-row: 1;
+  }
+
+  .hud-center {
+    grid-row: 2;
+  }
+
+  .hud-right {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .hud-label {
+    display: none;
+  }
+
+  .hud-pill {
+    min-width: 0;
+    padding: 3px 5px;
+    gap: 3px;
+    white-space: nowrap;
+  }
+
+  .level-pill .hud-value {
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hud-right .hud-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0;
+    font-size: 16px;
+  }
+
+  .hud-btn-label {
+    display: none;
+  }
+
   .controls-grid {
     grid-template-columns: 1fr;
   }
