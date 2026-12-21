@@ -575,6 +575,33 @@ kbd {
   color: #0f172a;
 }
 
+.assist-setting {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 16px;
+  color: #334155;
+  text-align: left;
+  cursor: pointer;
+}
+
+.assist-setting input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent-emerald);
+}
+
+.assist-setting span {
+  display: grid;
+  gap: 2px;
+}
+
+.assist-setting small {
+  color: #64748b;
+  font-size: 12px;
+}
+
 .modal-footer {
   display: flex;
   justify-content: center;

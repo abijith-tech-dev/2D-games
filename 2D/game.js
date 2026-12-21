@@ -91,6 +91,7 @@
   const soundVolume = document.getElementById("sound-volume");
   const soundVolumeValue = document.getElementById("sound-volume-value");
   const hapticsToggle = document.getElementById("haptics-toggle");
+  const assistToggle = document.getElementById("assist-toggle");
 
   // Input state
   const keys = {
@@ -118,6 +119,15 @@
 
   const SAVE_KEY = "bubble-jumper-progress-v1";
   const HAPTICS_KEY = "bubble-jumper-haptics";
+  const ASSIST_KEY = "bubble-jumper-assist-mode";
+
+  function readAssistPreference() {
+    try {
+      return window.localStorage.getItem(ASSIST_KEY) === "true";
+    } catch {
+      return false;
+    }
+  }
 
   function readHapticsPreference() {
     try {
@@ -166,6 +176,7 @@
     state: STATES.MENU,
     reducedMotion: motionPreference.matches,
     hapticsEnabled: readHapticsPreference(),
+    assistMode: readAssistPreference(),
     levelIndex: 0,
     totalScore: 0,
     levelScore: 0,
@@ -291,10 +302,10 @@
     }
     game.levelScore = 0;
     game.timeRemaining = def.timeLimit;
-    game.lives = def.lives;
-    game.maxLives = def.lives;
-    game.bubblesRemaining = def.maxBubbles;
-    game.maxBubbles = def.maxBubbles;
+    game.maxLives = def.lives + (game.assistMode ? 1 : 0);
+    game.lives = game.maxLives;
+    game.maxBubbles = def.maxBubbles + (game.assistMode ? 2 : 0);
+    game.bubblesRemaining = game.maxBubbles;
     game.outOfBubblesTimer = 0;
 
     game.platforms = def.platforms.map((p) => ({
@@ -1843,6 +1854,14 @@
     game.hapticsEnabled = hapticsToggle.checked;
     try {
       window.localStorage.setItem(HAPTICS_KEY, String(game.hapticsEnabled));
+    } catch {}
+  });
+
+  assistToggle.checked = game.assistMode;
+  assistToggle.addEventListener("change", () => {
+    game.assistMode = assistToggle.checked;
+    try {
+      window.localStorage.setItem(ASSIST_KEY, String(game.assistMode));
     } catch {}
   });
 
