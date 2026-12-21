@@ -542,6 +542,19 @@ kbd {
   padding: 6px 0;
 }
 
+.level-record {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #cbd5e1;
+  padding-top: 8px;
+  color: #475569;
+  font-size: 12px;
+}
+
+.level-record strong {
+  color: #0f172a;
+}
+
 .modal-footer {
   display: flex;
   justify-content: center;

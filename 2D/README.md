@@ -23,6 +23,10 @@
 | Pause / Resume | `ESC` | Pause HUD button |
 | Restart Level | `R` | Restart HUD button |
 
+## Saved Progress
+
+Sound preference, cleared levels, and personal-best scores are saved in the current browser.
+
 ## Deploying to Netlify
 
 This project is pure static HTML/CSS/JavaScript with no build step required (`publish = "."` in `netlify.toml`):

@@ -71,6 +71,8 @@
 
   const badgeLvl1 = document.getElementById("badge-level-1");
   const badgeLvl2 = document.getElementById("badge-level-2");
+  const bestScoreLvl1 = document.getElementById("best-score-1");
+  const bestScoreLvl2 = document.getElementById("best-score-2");
   const btnMute = document.getElementById("btn-mute");
 
   // Input state
@@ -97,13 +99,50 @@
     wobble: i * 0.9
   }));
 
+  const SAVE_KEY = "bubble-jumper-progress-v1";
+
+  function loadProgress() {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(SAVE_KEY)) || {};
+      return {
+        completedLevels: Array.from(
+          { length: window.LEVELS.length },
+          (_, index) => saved.completedLevels?.[index] === true
+        ),
+        bestScores: Array.from(
+          { length: window.LEVELS.length },
+          (_, index) => Number.isSafeInteger(saved.bestScores?.[index]) && saved.bestScores[index] >= 0
+            ? saved.bestScores[index]
+            : 0
+        )
+      };
+    } catch {
+      return {
+        completedLevels: Array(window.LEVELS.length).fill(false),
+        bestScores: Array(window.LEVELS.length).fill(0)
+      };
+    }
+  }
+
+  function saveProgress() {
+    try {
+      window.localStorage.setItem(SAVE_KEY, JSON.stringify({
+        completedLevels: game.completedLevels,
+        bestScores: game.bestScores
+      }));
+    } catch {}
+  }
+
+  const savedProgress = loadProgress();
+
   // Game runtime state
   const game = {
     state: STATES.MENU,
     levelIndex: 0,
     totalScore: 0,
     levelScore: 0,
-    completedLevels: [false, false],
+    completedLevels: savedProgress.completedLevels,
+    bestScores: savedProgress.bestScores,
     timeRemaining: 90,
     lives: 3,
     maxLives: 3,
@@ -182,6 +221,9 @@
       badgeLvl2.textContent = "Challenge";
       badgeLvl2.className = "level-badge hard";
     }
+
+    bestScoreLvl1.textContent = game.bestScores[0] ? String(game.bestScores[0]) : "—";
+    bestScoreLvl2.textContent = game.bestScores[1] ? String(game.bestScores[1]) : "—";
   }
 
   function loadLevel(index, preserveTotalScore = false) {
@@ -538,6 +580,8 @@
     const clearBonus = 300;
     const stageTotal = game.levelScore + clearBonus + timeBonus + bubbleBonus;
     game.totalScore += stageTotal;
+    game.bestScores[game.levelIndex] = Math.max(game.bestScores[game.levelIndex], stageTotal);
+    saveProgress();
 
     const statsHTML = `
       <div class="stat-row">
@@ -1600,6 +1644,13 @@
     clearTouchStates();
   });
 
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && game.state === STATES.PLAYING) {
+      pauseLevelLabel.textContent = `Level ${game.levelDef.fullName}`;
+      setState(STATES.PAUSED);
+    }
+  });
+
   // Mobile / Touch Controls (supports multi-touch pointer events)
   const leftPointers = new Set();
   const rightPointers = new Set();
@@ -1682,9 +1733,16 @@
   });
   document.getElementById("btn-restart-hud").addEventListener("click", restartCurrentLevel);
 
+  function updateMuteButton() {
+    btnMute.textContent = window.soundFX.muted ? "🔇" : "🔊";
+    btnMute.setAttribute("aria-label", window.soundFX.muted ? "Sound off" : "Sound on");
+    btnMute.setAttribute("aria-pressed", String(window.soundFX.muted));
+  }
+
+  updateMuteButton();
   btnMute.addEventListener("click", () => {
-    const isMuted = window.soundFX.toggleMute();
-    btnMute.textContent = isMuted ? "🔇" : "🔊";
+    window.soundFX.toggleMute();
+    updateMuteButton();
   });
 
   document.getElementById("btn-resume").addEventListener("click", () => setState(STATES.PLAYING));

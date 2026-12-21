@@ -5,7 +5,15 @@
 class SoundFX {
   constructor() {
     this.ctx = null;
-    this.muted = false;
+    this.muted = this.readMutePreference();
+  }
+
+  readMutePreference() {
+    try {
+      return window.localStorage.getItem("bubble-jumper-muted") === "true";
+    } catch {
+      return false;
+    }
   }
 
   ensureContext() {
@@ -23,6 +31,9 @@ class SoundFX {
 
   toggleMute() {
     this.muted = !this.muted;
+    try {
+      window.localStorage.setItem("bubble-jumper-muted", String(this.muted));
+    } catch {}
     return this.muted;
   }
 
