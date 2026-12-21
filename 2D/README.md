@@ -11,6 +11,7 @@
 - `game.js` — Physics engine, AABB collision detection, bubble lifetime manager, and Canvas renderer
 - `favicon.svg` — Vector bubble icon
 - `netlify.toml` — Static site publish & header configuration for Netlify
+- `TESTING.md` — Browser regression checklist for desktop and mobile
 
 ## Controls
 
