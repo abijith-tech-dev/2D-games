@@ -6,6 +6,7 @@ class SoundFX {
   constructor() {
     this.ctx = null;
     this.muted = this.readMutePreference();
+    this.volume = this.readVolumePreference();
   }
 
   readMutePreference() {
@@ -16,8 +17,19 @@ class SoundFX {
     }
   }
 
+  readVolumePreference() {
+    try {
+      const saved = window.localStorage.getItem("bubble-jumper-volume");
+      if (saved === null) return 0.8;
+      const volume = Number(saved);
+      return Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : 0.8;
+    } catch {
+      return 0.8;
+    }
+  }
+
   ensureContext() {
-    if (this.muted) return null;
+    if (this.muted || this.volume === 0) return null;
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
@@ -37,6 +49,14 @@ class SoundFX {
     return this.muted;
   }
 
+  setVolume(volume) {
+    this.volume = Math.min(1, Math.max(0, Number(volume) || 0));
+    try {
+      window.localStorage.setItem("bubble-jumper-volume", String(this.volume));
+    } catch {}
+    return this.volume;
+  }
+
   playTone(freqStart, freqEnd, duration, type = "sine", gainVal = 0.14, delay = 0) {
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -52,7 +72,7 @@ class SoundFX {
     }
 
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(gainVal, now + 0.015);
+    gain.gain.linearRampToValueAtTime(gainVal * this.volume, now + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
     osc.connect(gain);

@@ -615,6 +615,29 @@ kbd {
   margin-top: 2px;
 }
 
+.volume-setting {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: left;
+}
+
+.volume-setting output {
+  font-variant-numeric: tabular-nums;
+}
+
+.volume-setting input {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: var(--accent-cyan);
+  cursor: pointer;
+}
+
 /* ==================== MOBILE TOUCH CONTROLS ==================== */
 .touch-controls {
   display: none;

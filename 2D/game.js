@@ -88,6 +88,8 @@
   const bestScoreLvl1 = document.getElementById("best-score-1");
   const bestScoreLvl2 = document.getElementById("best-score-2");
   const btnMute = document.getElementById("btn-mute");
+  const soundVolume = document.getElementById("sound-volume");
+  const soundVolumeValue = document.getElementById("sound-volume-value");
 
   // Input state
   const keys = {
@@ -1799,10 +1801,19 @@
   document.getElementById("btn-restart-hud").addEventListener("click", restartCurrentLevel);
 
   function updateMuteButton() {
-    btnMute.textContent = window.soundFX.muted ? "🔇" : "🔊";
-    btnMute.setAttribute("aria-label", window.soundFX.muted ? "Sound off" : "Sound on");
-    btnMute.setAttribute("aria-pressed", String(window.soundFX.muted));
+    const isMuted = window.soundFX.muted || window.soundFX.volume === 0;
+    btnMute.textContent = isMuted ? "🔇" : "🔊";
+    btnMute.setAttribute("aria-label", isMuted ? "Sound off" : "Sound on");
+    btnMute.setAttribute("aria-pressed", String(isMuted));
   }
+
+  soundVolume.value = String(Math.round(window.soundFX.volume * 100));
+  soundVolumeValue.textContent = `${soundVolume.value}%`;
+  soundVolume.addEventListener("input", () => {
+    const volume = window.soundFX.setVolume(Number(soundVolume.value) / 100);
+    soundVolumeValue.textContent = `${Math.round(volume * 100)}%`;
+    updateMuteButton();
+  });
 
   updateMuteButton();
   btnMute.addEventListener("click", () => {
