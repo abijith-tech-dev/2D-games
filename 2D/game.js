@@ -35,6 +35,18 @@
   const canvas = document.getElementById("game-canvas");
   const ctx = canvas.getContext("2d");
 
+  function resizeCanvasForDisplay() {
+    const pixelRatio = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+    const pixelWidth = Math.round(CANVAS_W * pixelRatio);
+    const pixelHeight = Math.round(CANVAS_H * pixelRatio);
+
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  }
+
   const gameFrame = document.getElementById("game-frame");
   const touchControls = document.getElementById("touch-controls");
   const touchLeftBtn = document.getElementById("touch-left");
@@ -1772,6 +1784,8 @@
   document.getElementById("btn-victory-menu").addEventListener("click", () => setState(STATES.MENU));
 
   // Initialize Level 1 backdrop behind Main Menu & start RAF loop
+  window.addEventListener("resize", resizeCanvasForDisplay);
+  resizeCanvasForDisplay();
   loadLevel(0, true);
   setState(STATES.MENU);
   requestAnimationFrame(loop);
