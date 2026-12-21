@@ -90,6 +90,7 @@
   const btnMute = document.getElementById("btn-mute");
   const soundVolume = document.getElementById("sound-volume");
   const soundVolumeValue = document.getElementById("sound-volume-value");
+  const hapticsToggle = document.getElementById("haptics-toggle");
 
   // Input state
   const keys = {
@@ -116,6 +117,15 @@
   }));
 
   const SAVE_KEY = "bubble-jumper-progress-v1";
+  const HAPTICS_KEY = "bubble-jumper-haptics";
+
+  function readHapticsPreference() {
+    try {
+      return window.localStorage.getItem(HAPTICS_KEY) === "true";
+    } catch {
+      return false;
+    }
+  }
 
   function loadProgress() {
     try {
@@ -155,6 +165,7 @@
   const game = {
     state: STATES.MENU,
     reducedMotion: motionPreference.matches,
+    hapticsEnabled: readHapticsPreference(),
     levelIndex: 0,
     totalScore: 0,
     levelScore: 0,
@@ -177,6 +188,13 @@
     elapsed: 0,
     player: null
   };
+
+  function triggerHaptic(pattern) {
+    if (!game.hapticsEnabled || typeof navigator.vibrate !== "function") return;
+    try {
+      navigator.vibrate(pattern);
+    } catch {}
+  }
 
   const updateMotionPreference = (event) => {
     game.reducedMotion = event.matches;
@@ -547,6 +565,7 @@
     game.bubblesRemaining -= 1;
     bubbleCooldown = BUBBLE_COOLDOWN;
     window.soundFX.bubbleCreate();
+    triggerHaptic(12);
     spawnParticles(
       chosen.x + BUBBLE_W / 2,
       chosen.y + BUBBLE_H / 2,
@@ -585,6 +604,7 @@
 
     game.lives -= 1;
     window.soundFX.hurt();
+    triggerHaptic([45, 25, 45]);
     spawnParticles(p.x + p.w / 2, p.y + p.h / 2, "#fb7185", 16, 160, 4);
     syncHUD();
 
@@ -766,6 +786,7 @@
       p.squashX = 0.8;
       p.squashY = 1.24;
       window.soundFX.jump();
+      triggerHaptic(10);
       spawnParticles(p.x + p.w / 2, p.y + p.h, "#e0f2fe", 6, 85, 3);
     }
 
@@ -861,6 +882,7 @@
         updateSwitchStates();
         game.levelScore += 150;
         window.soundFX.switchActivate();
+        triggerHaptic(20);
         spawnParticles(sw.x + sw.w / 2, sw.y, sw.color, 18, 160, 4);
         addFloatingText(sw.x + sw.w / 2, sw.y - 16, "+150 SWITCH ON!", sw.color);
         syncHUD();
@@ -875,6 +897,7 @@
         gem.collected = true;
         game.levelScore += 100;
         window.soundFX.gem();
+        triggerHaptic(14);
         spawnParticles(gem.x, bobY, "#fde047", 14, 130, 3.5);
         addFloatingText(gem.x, bobY - 12, "+100", "#fef08a");
         syncHUD();
@@ -1813,6 +1836,14 @@
     const volume = window.soundFX.setVolume(Number(soundVolume.value) / 100);
     soundVolumeValue.textContent = `${Math.round(volume * 100)}%`;
     updateMuteButton();
+  });
+
+  hapticsToggle.checked = game.hapticsEnabled;
+  hapticsToggle.addEventListener("change", () => {
+    game.hapticsEnabled = hapticsToggle.checked;
+    try {
+      window.localStorage.setItem(HAPTICS_KEY, String(game.hapticsEnabled));
+    } catch {}
   });
 
   updateMuteButton();

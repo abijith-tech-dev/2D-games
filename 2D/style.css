@@ -638,6 +638,22 @@ kbd {
   cursor: pointer;
 }
 
+.haptics-setting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.haptics-setting input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent-cyan);
+}
+
 /* ==================== MOBILE TOUCH CONTROLS ==================== */
 .touch-controls {
   display: none;
