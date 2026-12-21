@@ -89,6 +89,9 @@
   const bestScoreLvl1 = document.getElementById("best-score-1");
   const bestScoreLvl2 = document.getElementById("best-score-2");
   const bestScoreLvl3 = document.getElementById("best-score-3");
+  const bestMedalLvl1 = document.getElementById("best-medal-1");
+  const bestMedalLvl2 = document.getElementById("best-medal-2");
+  const bestMedalLvl3 = document.getElementById("best-medal-3");
   const btnMute = document.getElementById("btn-mute");
   const soundVolume = document.getElementById("sound-volume");
   const soundVolumeValue = document.getElementById("sound-volume-value");
@@ -122,6 +125,15 @@
   const SAVE_KEY = "bubble-jumper-progress-v1";
   const HAPTICS_KEY = "bubble-jumper-haptics";
   const ASSIST_KEY = "bubble-jumper-assist-mode";
+  const MEDAL_RANK = { bronze: 1, silver: 2, gold: 3 };
+  const MEDAL_ICON = { bronze: "🥉", silver: "🥈", gold: "🥇" };
+
+  function getRunMedal(gemsCollected, totalGems, lives) {
+    const gemRatio = totalGems ? gemsCollected / totalGems : 0;
+    if (gemRatio === 1 && lives >= 2) return "gold";
+    if (gemRatio >= 0.6) return "silver";
+    return "bronze";
+  }
 
   function readAssistPreference() {
     try {
@@ -152,12 +164,19 @@
           (_, index) => Number.isSafeInteger(saved.bestScores?.[index]) && saved.bestScores[index] >= 0
             ? saved.bestScores[index]
             : 0
+        ),
+        bestMedals: Array.from(
+          { length: window.LEVELS.length },
+          (_, index) => Object.hasOwn(MEDAL_RANK, saved.bestMedals?.[index])
+            ? saved.bestMedals[index]
+            : null
         )
       };
     } catch {
       return {
         completedLevels: Array(window.LEVELS.length).fill(false),
-        bestScores: Array(window.LEVELS.length).fill(0)
+        bestScores: Array(window.LEVELS.length).fill(0),
+        bestMedals: Array(window.LEVELS.length).fill(null)
       };
     }
   }
@@ -166,7 +185,8 @@
     try {
       window.localStorage.setItem(SAVE_KEY, JSON.stringify({
         completedLevels: game.completedLevels,
-        bestScores: game.bestScores
+        bestScores: game.bestScores,
+        bestMedals: game.bestMedals
       }));
     } catch {}
   }
@@ -184,6 +204,7 @@
     levelScore: 0,
     completedLevels: savedProgress.completedLevels,
     bestScores: savedProgress.bestScores,
+    bestMedals: savedProgress.bestMedals,
     timeRemaining: 90,
     lives: 3,
     maxLives: 3,
@@ -305,6 +326,9 @@
     bestScoreLvl1.textContent = game.bestScores[0] ? String(game.bestScores[0]) : "—";
     bestScoreLvl2.textContent = game.bestScores[1] ? String(game.bestScores[1]) : "—";
     bestScoreLvl3.textContent = game.bestScores[2] ? String(game.bestScores[2]) : "—";
+    bestMedalLvl1.textContent = game.bestMedals[0] ? MEDAL_ICON[game.bestMedals[0]] : "";
+    bestMedalLvl2.textContent = game.bestMedals[1] ? MEDAL_ICON[game.bestMedals[1]] : "";
+    bestMedalLvl3.textContent = game.bestMedals[2] ? MEDAL_ICON[game.bestMedals[2]] : "";
   }
 
   function loadLevel(index, preserveTotalScore = false) {
@@ -673,7 +697,12 @@
     const clearBonus = 300;
     const stageTotal = game.levelScore + clearBonus + timeBonus + bubbleBonus;
     game.totalScore += stageTotal;
+    const gemsCollected = game.gems.filter((gem) => gem.collected).length;
+    const medal = getRunMedal(gemsCollected, game.gems.length, game.lives);
     game.bestScores[game.levelIndex] = Math.max(game.bestScores[game.levelIndex], stageTotal);
+    if (!game.bestMedals[game.levelIndex] || MEDAL_RANK[medal] > MEDAL_RANK[game.bestMedals[game.levelIndex]]) {
+      game.bestMedals[game.levelIndex] = medal;
+    }
     saveProgress();
 
     const statsHTML = `
@@ -688,6 +717,14 @@
       <div class="stat-row">
         <span class="stat-label">Bubble Bonus (${game.bubblesRemaining} left)</span>
         <span class="stat-value">+${bubbleBonus}</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Gems Collected</span>
+        <span class="stat-value">${gemsCollected}/${game.gems.length}</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Run Medal</span>
+        <span class="stat-value medal-value ${medal}">${MEDAL_ICON[medal]} ${medal.toUpperCase()}</span>
       </div>
       <div class="stat-row">
         <span class="stat-label">Total Score</span>

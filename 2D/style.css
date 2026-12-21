@@ -642,6 +642,18 @@ kbd {
   margin-top: 2px;
 }
 
+.medal-value.gold {
+  color: #b45309;
+}
+
+.medal-value.silver {
+  color: #475569;
+}
+
+.medal-value.bronze {
+  color: #9a3412;
+}
+
 .volume-setting {
   display: grid;
   grid-template-columns: 1fr auto;
