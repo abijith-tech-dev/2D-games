@@ -55,6 +55,7 @@
   const touchBubbleBtn = document.getElementById("touch-bubble");
 
   const hud = document.getElementById("hud");
+  const gameAnnouncer = document.getElementById("game-announcer");
   const hudLevel = document.getElementById("hud-level");
   const hudHearts = document.getElementById("hud-hearts");
   const hudBubblesIcons = document.getElementById("hud-bubbles-icons");
@@ -195,6 +196,17 @@
 
   function setState(newState) {
     game.state = newState;
+
+    const announcements = {
+      [STATES.MENU]: "Main menu",
+      [STATES.LEVEL_SELECT]: "Level selection",
+      [STATES.PLAYING]: `Playing ${game.levelDef.fullName}`,
+      [STATES.PAUSED]: `Game paused. ${game.levelDef.fullName}`,
+      [STATES.LEVEL_COMPLETE]: `${game.levelDef.name} complete`,
+      [STATES.GAME_OVER]: `Game over. ${gameoverReason.textContent}`,
+      [STATES.VICTORY]: "Victory. All levels completed"
+    };
+    gameAnnouncer.textContent = announcements[newState];
 
     Object.entries(overlays).forEach(([stateKey, el]) => {
       if (!el) return;
