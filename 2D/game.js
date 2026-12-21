@@ -190,6 +190,9 @@
     levelDef: null,
     platforms: [],
     switches: [],
+    checkpoints: [],
+    respawnPoint: null,
+    checkpointActive: false,
     hazards: [],
     gems: [],
     bubbles: [],
@@ -320,6 +323,14 @@
       ...s,
       activated: false
     }));
+
+    game.checkpoints = (def.checkpoints || []).map((checkpoint) => ({
+      ...checkpoint,
+      spawn: { ...checkpoint.spawn },
+      activated: false
+    }));
+    game.respawnPoint = { ...def.spawn };
+    game.checkpointActive = false;
 
     game.hazards = def.hazards.map((h) => ({
       ...h,
@@ -626,12 +637,13 @@
 
     if (fellOut) {
       // Respawn safely at start platform
-      p.x = game.levelDef.spawn.x;
-      p.y = game.levelDef.spawn.y;
+      p.x = game.respawnPoint.x;
+      p.y = game.respawnPoint.y;
       p.vx = 0;
       p.vy = 0;
       p.standingPlatform = null;
       p.invulnTimer = 1.4;
+      gameAnnouncer.textContent = game.checkpointActive ? "Returned to checkpoint" : "Returned to start";
       addFloatingText(p.x + p.w / 2, p.y - 10, "-1 Life", "#fda4af");
     } else {
       p.invulnTimer = 1.4;
@@ -897,6 +909,16 @@
         spawnParticles(sw.x + sw.w / 2, sw.y, sw.color, 18, 160, 4);
         addFloatingText(sw.x + sw.w / 2, sw.y - 16, "+150 SWITCH ON!", sw.color);
         syncHUD();
+      }
+    }
+
+    for (const checkpoint of game.checkpoints) {
+      if (!checkpoint.activated && rectOverlap(p, checkpoint)) {
+        checkpoint.activated = true;
+        game.checkpointActive = true;
+        game.respawnPoint = { ...checkpoint.spawn };
+        gameAnnouncer.textContent = "Checkpoint reached";
+        addFloatingText(checkpoint.x, checkpoint.y - 8, "CHECKPOINT!", "#a7f3d0");
       }
     }
 
@@ -1247,6 +1269,27 @@
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffffff";
       ctx.fillText(sw.activated ? "ACTIVE ✓" : sw.label, sw.x + sw.w / 2, sw.y - 8);
+      ctx.restore();
+    }
+  }
+
+  function drawCheckpoints() {
+    for (const checkpoint of game.checkpoints) {
+      const color = checkpoint.activated ? "#34d399" : "#e2e8f0";
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(checkpoint.x + 4, checkpoint.y + checkpoint.h);
+      ctx.lineTo(checkpoint.x + 4, checkpoint.y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(checkpoint.x + 5, checkpoint.y + 1);
+      ctx.lineTo(checkpoint.x + checkpoint.w, checkpoint.y + 7);
+      ctx.lineTo(checkpoint.x + 5, checkpoint.y + 14);
+      ctx.closePath();
+      ctx.fill();
       ctx.restore();
     }
   }
@@ -1634,6 +1677,7 @@
     drawPlatforms(theme);
     drawGhostHints();
     drawSwitches();
+    drawCheckpoints();
     drawExitDoor();
     drawGems();
     drawHazards();

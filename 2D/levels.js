@@ -43,6 +43,9 @@ window.LEVELS = [
       { x: 202, y: 222 },
       { x: 702, y: 212 }
     ],
+    checkpoints: [
+      { x: 230, y: 234, w: 22, h: 28, spawn: { x: 210, y: 224 } }
+    ],
     ghostHints: [
       { x: 476, y: 412, w: 72, h: 24, label: "Press E here!" }
     ],
@@ -188,6 +191,9 @@ window.LEVELS = [
       { x: 922, y: 215 },
       { x: 372, y: 212 },
       { x: 660, y: 112 }
+    ],
+    checkpoints: [
+      { x: 178, y: 210, w: 22, h: 28, spawn: { x: 160, y: 200 } }
     ],
     ghostHints: [],
     signs: [
