@@ -732,8 +732,8 @@ kbd {
 
   .touch-btn {
     padding: 10px 14px;
-    min-width: 50px;
-    min-height: 46px;
+    min-width: 52px;
+    min-height: 52px;
     font-size: 14px;
   }
 }
