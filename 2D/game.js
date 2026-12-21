@@ -85,8 +85,10 @@
 
   const badgeLvl1 = document.getElementById("badge-level-1");
   const badgeLvl2 = document.getElementById("badge-level-2");
+  const badgeLvl3 = document.getElementById("badge-level-3");
   const bestScoreLvl1 = document.getElementById("best-score-1");
   const bestScoreLvl2 = document.getElementById("best-score-2");
+  const bestScoreLvl3 = document.getElementById("best-score-3");
   const btnMute = document.getElementById("btn-mute");
   const soundVolume = document.getElementById("sound-volume");
   const soundVolumeValue = document.getElementById("sound-volume-value");
@@ -292,8 +294,17 @@
       badgeLvl2.className = "level-badge hard";
     }
 
+    if (game.completedLevels[2]) {
+      badgeLvl3.textContent = "Cleared ✓";
+      badgeLvl3.className = "level-badge cleared";
+    } else {
+      badgeLvl3.textContent = "Advanced";
+      badgeLvl3.className = "level-badge hard";
+    }
+
     bestScoreLvl1.textContent = game.bestScores[0] ? String(game.bestScores[0]) : "—";
     bestScoreLvl2.textContent = game.bestScores[1] ? String(game.bestScores[1]) : "—";
+    bestScoreLvl3.textContent = game.bestScores[2] ? String(game.bestScores[2]) : "—";
   }
 
   function loadLevel(index, preserveTotalScore = false) {
@@ -685,7 +696,9 @@
     `;
 
     if (game.levelIndex < window.LEVELS.length - 1) {
+      const nextLevel = window.LEVELS[game.levelIndex + 1];
       completeTitle.textContent = `${game.levelDef.name} Cleared!`;
+      document.getElementById("btn-next-level").textContent = `Proceed to Level ${nextLevel.id} →`;
       completeStats.innerHTML = statsHTML;
       setState(STATES.LEVEL_COMPLETE);
     } else {
@@ -1920,7 +1933,7 @@
   document.getElementById("btn-pause-levels").addEventListener("click", () => setState(STATES.LEVEL_SELECT));
   document.getElementById("btn-pause-menu").addEventListener("click", () => setState(STATES.MENU));
 
-  document.getElementById("btn-next-level").addEventListener("click", () => startLevel(1, false));
+  document.getElementById("btn-next-level").addEventListener("click", () => startLevel(game.levelIndex + 1, false));
   document.getElementById("btn-complete-replay").addEventListener("click", restartCurrentLevel);
   document.getElementById("btn-complete-menu").addEventListener("click", () => setState(STATES.MENU));
 
