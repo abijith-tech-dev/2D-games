@@ -1694,13 +1694,17 @@
     keys.left = false;
     keys.right = false;
     clearTouchStates();
+    pauseForInterruption();
   });
 
+  function pauseForInterruption() {
+    if (game.state !== STATES.PLAYING) return;
+    pauseLevelLabel.textContent = `Level ${game.levelDef.fullName}`;
+    setState(STATES.PAUSED);
+  }
+
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden && game.state === STATES.PLAYING) {
-      pauseLevelLabel.textContent = `Level ${game.levelDef.fullName}`;
-      setState(STATES.PAUSED);
-    }
+    if (document.hidden) pauseForInterruption();
   });
 
   // Mobile / Touch Controls (supports multi-touch pointer events)
