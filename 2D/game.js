@@ -1611,9 +1611,21 @@
 
   // ==================== INPUT & UI WIRING ====================
   window.addEventListener("keydown", (e) => {
+    const target = e.target;
+    if (
+      target instanceof HTMLElement &&
+      (target.isContentEditable || target.matches("input, textarea, select"))
+    ) {
+      return;
+    }
+
     if (e.code === "ArrowLeft" || e.code === "KeyA") {
+      if (game.state !== STATES.PLAYING) return;
+      if (e.code === "ArrowLeft") e.preventDefault();
       keys.left = true;
     } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+      if (game.state !== STATES.PLAYING) return;
+      if (e.code === "ArrowRight") e.preventDefault();
       keys.right = true;
     } else if (e.code === "Space") {
       if (game.state === STATES.PLAYING) {
@@ -1633,9 +1645,10 @@
       }
     } else if (e.code === "KeyR") {
       if (
-        game.state === STATES.PLAYING ||
-        game.state === STATES.PAUSED ||
-        game.state === STATES.GAME_OVER
+        !e.repeat &&
+        (game.state === STATES.PLAYING ||
+          game.state === STATES.PAUSED ||
+          game.state === STATES.GAME_OVER)
       ) {
         restartCurrentLevel();
       }
